@@ -6,24 +6,31 @@ on:
   pull_request:
   workflow_dispatch:
 
+env:
+  GNO_VERSION: v1.8.1
+  GNOROOT: ${{ github.workspace }}/.gnoroot
+
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Cache the Gno toolchain
-        uses: actions/cache@v4
-        with:
-          path: ~/.gno
-          key: gno-${{ runner.os }}-v1.8.1
-
-      - name: Install the Gno toolchain
+      - name: Fetch the Gno source tree (the stdlibs the toolchain compiles against)
         run: |
-          export GNO_VERSION=v1.8.1
-          curl -fsSL https://raw.githubusercontent.com/gnolang/gno/master/misc/install.sh | sh
+          mkdir -p "$GNOROOT"
+          curl -fsSL "https://github.com/gnolang/gno/archive/refs/tags/${GNO_VERSION}.tar.gz" \
+            | tar -xz -C "$GNOROOT" --strip-components=1
+
+      - name: Install the Gno binaries
+        run: |
+          mkdir -p "$HOME/.gno/bin"
+          for bin in gno gnokey; do
+            curl -fsSL -o "$HOME/.gno/bin/$bin" \
+              "https://github.com/gnolang/gno/releases/download/${GNO_VERSION}/${bin}_linux_amd64"
+            chmod +x "$HOME/.gno/bin/$bin"
+          done
           echo "$HOME/.gno/bin" >> "$GITHUB_PATH"
-          echo "GNOROOT=$HOME/.gno/src" >> "$GITHUB_ENV"
 
       - name: Test
         run: |
