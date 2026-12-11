@@ -1,0 +1,32 @@
+name: gno test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache the Gno toolchain
+        uses: actions/cache@v4
+        with:
+          path: ~/.gno
+          key: gno-${{ runner.os }}-v1.8.1
+
+      - name: Install the Gno toolchain
+        run: |
+          export GNO_VERSION=v1.8.1
+          curl -fsSL https://raw.githubusercontent.com/gnolang/gno/master/misc/install.sh | sh
+          echo "$HOME/.gno/bin" >> "$GITHUB_PATH"
+          echo "GNOROOT=$HOME/.gno/src" >> "$GITHUB_ENV"
+
+      - name: Test
+        run: |
+          gno version
+          gno test ./...
+          gno lint ./...

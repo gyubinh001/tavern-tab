@@ -1,0 +1,4 @@
+# build artefacts of docs/build_video.py
+docs/build/
+*.mp4.tmp
+.DS_Store
