@@ -8,7 +8,7 @@ on:
 
 env:
   GNO_VERSION: v1.8.1
-  GNOROOT: ${{ github.workspace }}/.gnoroot
+  GNOROOT: ${{ runner.temp }}/gnoroot
 
 jobs:
   test:
@@ -35,5 +35,5 @@ jobs:
       - name: Test
         run: |
           gno version
-          gno test ./...
-          gno lint ./...
+          gno test ./pkg/... ./realm/...
+          gno lint ./pkg/... ./realm/...
