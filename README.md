@@ -1,4 +1,8 @@
-# 🍺 Tavern Tab
+<p align="center">
+  <img src="docs/logo.png" alt="Tavern Tab" width="140">
+</p>
+
+# Tavern Tab
 
 **Shared tabs for the crew, settled in GNOT.** A [Gno.land](https://gno.land) realm where friends
 log what they paid for a shared bill, and the chain answers the only question that matters:
